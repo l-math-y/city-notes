@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市速记</title>
+<style>
+:root{
+  --accent:#0FA3B1; --accent-soft:#E6F6F7; --accent-deep:#0A6E78;
+  --bg:#F4FAFB; --card:#FFFFFF; --ink:#1E3A44; --ink-2:#5A7680; --ink-3:#93AAB1;
+  --line:#E2EEF0; --cross:#F08A5D; --cross-soft:#FFF1EA; --sea:#4EA8DE; --sea-soft:#EAF6FF;
+  --radius:18px; --shadow:0 10px 34px rgba(15,120,135,.08); --shadow-sm:0 3px 12px rgba(15,120,135,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px 60px}
+
+/* header */
+header{background:linear-gradient(120deg,#0FA3B1,#2FB8B0 55%,#48C2C8);color:#fff;padding:30px 0 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-70px;width:280px;height:280px;border:34px solid rgba(255,255,255,.10);border-radius:50%}
+header::before{content:"";position:absolute;right:150px;bottom:-120px;width:220px;height:220px;border:26px solid rgba(255,255,255,.08);border-radius:50%}
+.hd-in{max-width:1280px;margin:0 auto;padding:0 24px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:flex-start;gap:14px}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);flex:none;margin-top:2px}
+.brand h1{font-size:26px;font-weight:700;letter-spacing:2px;line-height:1.3}
+.brand-meta{font-size:13px;opacity:.9;letter-spacing:.5px}
+.brand-poem-block{margin-top:9px;padding-left:13px;border-left:2px solid rgba(255,255,255,.38)}
+.brand-poem-label{font-size:11px;font-weight:600;letter-spacing:2px;opacity:.72;margin-bottom:5px}
+.brand-poem{font-size:13px;line-height:1.72;letter-spacing:1.2px;opacity:.93}
+.brand-poem span{display:block;white-space:nowrap}
+.search{position:relative;min-width:260px}
+.search input{width:100%;padding:11px 16px 11px 40px;border:none;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ink);font-size:14px;outline:none;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.search .hint{position:absolute;top:calc(100% + 6px);left:6px;font-size:12px;color:#fff;opacity:.85}
+
+/* region tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink-2);padding:7px 16px;border-radius:999px;font-size:13px;cursor:pointer;transition:.18s;box-shadow:var(--shadow-sm)}
+.tab:hover{border-color:var(--accent);color:var(--accent)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* layout */
+.main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.side{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 14px;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+.side-title{font-size:12px;color:var(--ink-3);letter-spacing:1px;padding:0 10px 10px;display:flex;justify-content:space-between;align-items:center}
+.side-title b{color:var(--accent);font-weight:600}
+.pgroup{margin-bottom:14px}
+.pgroup-name{font-size:11px;color:var(--ink-3);padding:4px 10px 6px;letter-spacing:1px}
+.prov{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:none;background:transparent;padding:8px 10px;border-radius:10px;font-size:13.5px;color:var(--ink-2);cursor:pointer;transition:.15s}
+.prov:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.prov.on{background:var(--accent);color:#fff;font-weight:600}
+.prov .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.prov .cnt{margin-left:auto;font-size:11px;opacity:.75}
+.prov .cnt.has{color:var(--accent);font-weight:600}
+.prov.on .cnt{color:#fff;opacity:.9}
+
+/* content */
+.crumb{font-size:13px;color:var(--ink-3);margin:2px 0 14px;display:flex;align-items:center;gap:8px}
+.crumb b{color:var(--accent-deep);font-weight:600}
+.crumb .sep{opacity:.5}
+.citybar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.citybar .lbl{font-size:12px;color:var(--ink-3);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink-2);padding:8px 18px;border-radius:999px;font-size:14px;cursor:pointer;transition:.18s;box-shadow:var(--shadow-sm)}
+.chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(15,160,175,.22)}
+
+/* card */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-top{background:linear-gradient(120deg,var(--accent),var(--accent-deep));color:#fff;padding:26px 30px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;overflow:hidden}
+.card-top::after{content:"";position:absolute;right:20px;top:-50px;width:180px;height:180px;border:24px solid rgba(255,255,255,.12);border-radius:50%}
+.ct-name{font-size:32px;font-weight:700;letter-spacing:2px;line-height:1.2}
+.ct-meta{font-size:13px;opacity:.9;margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ct-role{background:rgba(255,255,255,.22);padding:3px 11px;border-radius:999px;font-size:12px}
+.ct-badge{position:relative;z-index:1;font-size:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px}
+.card-body{padding:26px 30px 30px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+.mod{--m:var(--accent);--ms:var(--accent-soft);background:#FAFDFD;border:1px solid var(--line);border-top:3px solid var(--m);border-radius:14px;padding:18px 20px}
+.mod.full{grid-column:1 / -1}
+.mod-intro{--m:#0FA3B1;--ms:#E6F6F7}
+.mod-scenic{--m:#2FA37A;--ms:#E7F6EF}
+.mod-food{--m:#F0804E;--ms:#FFF0E8}
+.mod-people{--m:#7B6BB5;--ms:#F0EDFA}
+.mod-nb{--m:#2E90C6;--ms:#E8F4FC}
+.mod-h{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--m);margin-bottom:12px}
+.mod-h .ic{width:28px;height:28px;border-radius:8px;background:var(--ms);display:flex;align-items:center;justify-content:center;color:var(--m);flex:none}
+.txt{font-size:14px;color:var(--ink);line-height:1.85}
+.food{font-size:14px;color:var(--ink);line-height:1.85;background:var(--ms);border-radius:10px;padding:12px 14px;border-left:3px solid var(--m)}
+
+/* scenic */
+.scenic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;transition:.18s}
+.sc:hover{border-color:var(--m);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.sc-top{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.sc-type{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--ms);color:var(--m);font-weight:600}
+.sc-name{font-size:14px;font-weight:600;color:var(--ink)}
+.sc-desc{font-size:12px;color:var(--ink-2);line-height:1.55}
+
+/* people */
+.people{display:flex;flex-direction:column;gap:12px}
+.person{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--ms);color:var(--m);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.p-n{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.p-d{font-size:13px;color:var(--ink-2);line-height:1.6}
+
+/* level markers */
+.lvl{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+.lvl .lm{width:8px;height:8px;flex:none}
+.lvl-capital{background:#FFF0E8;color:#D9532F}.lvl-capital .lm{background:#E4572E;border-radius:50%}
+.lvl-direct{background:#FCEAF1;color:#C7366B}.lvl-direct .lm{background:#D6457A;border-radius:50%}
+.lvl-sar{background:#F1EBFA;color:#6E4FA8}.lvl-sar .lm{background:#7B5EA7;border-radius:50%}
+.lvl-sub{background:#E7F3FC;color:#1B7BB0}.lvl-sub .lm{background:#1B8AC4;border-radius:50%}
+.lvl-pref{background:#E6F6F7;color:#0A7A86}.lvl-pref .lm{background:#0FA3B1;border-radius:50%}
+.lvl-county{background:#EAF3E4;color:#4A7C32}.lvl-county .lm{background:#6FA84B;transform:rotate(45deg);border-radius:1px}
+.lvl-prov{background:#FCEEE9;color:#B85B3A}.lvl-prov .lm{background:#E07B65;border-radius:2px}
+.lvl-forest{background:#E9F5F1;color:#1F7A6C}.lvl-forest .lm{background:#2E9C8C;border-radius:2px}
+.lvlbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 16px;font-size:11px;color:var(--ink-3)}
+.lvlbar .lbl{margin-right:2px}
+.chip .cdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;margin-right:3px}
+.chip .cdot+.cdot{margin-left:1px}
+.chip .cdot.lc-capital{background:#E4572E}
+.chip .cdot.lc-direct{background:#D6457A}
+.chip .cdot.lc-sar{background:#7B5EA7}
+.chip .cdot.lc-sub{background:#1B8AC4}
+.chip .cdot.lc-pref{background:#0FA3B1}
+.chip .cdot.lc-county{background:#6FA84B;transform:rotate(45deg);border-radius:1px}
+.chip .cdot.lc-prov{background:#E07B65;border-radius:2px}
+.chip .cdot.lc-forest{background:#2E9C8C;border-radius:2px}
+.chip.on .cdot{box-shadow:0 0 0 1.5px #fff}
+.chip.on .cdot.lc-county{box-shadow:0 0 0 1.5px #fff}
+.ct-role{display:inline-flex;align-items:center;gap:6px}
+
+/* boundary map */
+.compass-wrap{display:flex;flex-direction:column;align-items:center;width:100%}
+.bmap{width:100%;max-width:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F2F8FA}
+.bmap svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11px;color:var(--ink-3)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.lg-self{background:var(--accent);border:1px solid var(--accent-deep)}
+.lg-in{background:#DDF1F0;border:1px solid #7FBEB8}
+.lg-cross{background:#FFE9DC;border:1px solid #EFA882}
+.lg-sea{background:#DCEFFB;border:1px solid #93C7E8}
+
+/* empty */
+.empty{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:64px 30px;text-align:center}
+.empty .ring{width:72px;height:72px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:var(--accent)}
+.empty h3{font-size:19px;color:var(--ink);margin-bottom:8px}
+.empty p{font-size:14px;color:var(--ink-2);max-width:420px;margin:0 auto}
+.empty .stat{margin-top:20px;display:inline-flex;gap:18px;background:#FAFDFD;border:1px solid var(--line);padding:12px 22px;border-radius:999px;font-size:13px;color:var(--ink-2)}
+.empty .stat b{color:var(--accent);font-size:15px}
+
+footer{text-align:center;font-size:12px;color:var(--ink-3);margin-top:30px}
+@media(max-width:900px){
+  .main{grid-template-columns:1fr}
+  .side{position:static;max-height:none}
+  .grid{grid-template-columns:1fr}
+  .card-top,.card-body{padding-left:20px;padding-right:20px}
+  .ct-name{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-in">
+    <div class="brand">
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20l4-9 3 4 3-7 4 12"/><circle cx="16.5" cy="6" r="1.5"/></svg></div>
+      <div>
+        <h1>城市速记</h1>
+        <p class="brand-meta">中国有23个省，4个直辖市，5个自治区，2个特别行政区。总计34个。</p>
+        <div class="brand-poem-block">
+          <div class="brand-poem-label">记忆口诀</div>
+          <p class="brand-poem"><span>两湖两广两河山，</span><span>五江二宁青陕甘，</span><span>云贵西四北上天，</span><span>内蒙台海福吉安，</span><span>重庆港澳好河山。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="搜索省份或城市，如 西安 / 陕西">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="main">
+    <aside class="side">
+      <div class="side-title"><span>省级行政区</span><b id="pvCount"></b></div>
+      <div id="provList"></div>
+    </aside>
+    <section id="content"></section>
+  </div>
+  <footer>数据来源：各行政区官方网站及官方介绍 · 内容为本地预存</footer>
+</div>
+
+<script src="data.js"></script>
+<script src="geodata.js"></script>
+<script>
+const D = window.CITY_DATA || {provinces:[],cities:{}};
+const ICON = {
+  intro:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  scenic:'<path d="M3 20l5-11 4 6 3-4 6 9z"/><circle cx="16.5" cy="5.5" r="1.5"/>',
+  food:'<path d="M4 3v7a3 3 0 0 0 6 0V3"/><path d="M7 3v18"/><path d="M17 3c-2 2-2 6 0 8v10"/>',
+  people:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  nb:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const icon = (p,sz=16)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+let curRegion = '全部', curProv = '', curCity = '', query = '';
+
+const provs = D.provinces;
+const provByName = Object.fromEntries(provs.map(p=>[p.name,p]));
+const allCityNames = [];
+Object.values(D.cities).forEach(arr=>arr.forEach(c=>allCityNames.push(c.name)));
+// 默认选中第一个有数据的省级行政区及其首个城市
+const firstProv = provs.find(p=>(D.cities[p.name]||[]).length);
+if(firstProv){curProv = firstProv.name; curCity = D.cities[firstProv.name][0].name;}
+
+function escapeHtml(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function setTheme(color){
+  const r=document.documentElement.style;
+  r.setProperty('--accent',color);
+  r.setProperty('--accent-soft',hexToRgba(color,.11));
+  r.setProperty('--accent-deep',shade(color,-22));
+  r.setProperty('--shadow',`0 10px 34px ${hexToRgba(color,.11)}`);
+}
+function hexToRgba(h,a){h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function shade(h,p){h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v+p))));return `rgb(${c.join(',')})`}
+
+function matchProv(p){
+  if(curRegion!=='全部' && p.region!==curRegion) return false;
+  if(query){
+    const q=query.toLowerCase();
+    const cityHit=(D.cities[p.name]||[]).some(c=>c.name.toLowerCase().includes(q));
+    if(!(p.name.toLowerCase().includes(q)||cityHit)) return false;
+  }
+  return true;
+}
+
+function renderTabs(){
+  const list=['全部',...D.regions];
+  document.getElementById('tabs').innerHTML=list.map(r=>`<button class="tab ${r===curRegion?'on':''}" data-r="${r}">${r}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{curRegion=b.dataset.r;renderAll()});
+}
+
+function renderSide(){
+  const list=provs.filter(matchProv);
+  document.getElementById('pvCount').textContent=`${list.length} / ${provs.length}`;
+  let html='';
+  D.regions.forEach(reg=>{
+    const items=list.filter(p=>p.region===reg);
+    if(!items.length) return;
+    html+=`<div class="pgroup"><div class="pgroup-name">${reg}</div>`;
+    items.forEach(p=>{
+      const cnt=(D.cities[p.name]||[]).length;
+      html+=`<button class="prov ${p.name===curProv?'on':''}" data-p="${p.name}" title="${p.name}">
+        <span class="dot" style="background:${p.name===curProv?'#fff':p.color}"></span>
+        <span>${p.name}</span>
+        <span class="cnt ${cnt?'has':''}">${cnt?cnt+'城':''}</span>
+      </button>`;
+    });
+    html+='</div>';
+  });
+  if(!list.length) html='<div style="padding:24px 10px;text-align:center;color:var(--ink-3);font-size:13px">没有匹配的行政区</div>';
+  document.getElementById('provList').innerHTML=html;
+  document.querySelectorAll('.prov').forEach(b=>b.onclick=()=>selectProv(b.dataset.p));
+}
+
+function selectProv(name){
+  curProv=name;
+  const p=provByName[name];
+  const cs=D.cities[name]||[];
+  if(cs.length) curCity=cs[0].name;
+  renderAll();
+}
+
+function renderAll(){if(curProv) setTheme(provByName[curProv].color);renderTabs();renderSide();renderContent()}
+
+const LVLMETA={
+  '省会':{cls:'lvl-capital',lc:'lc-capital'},'直辖市':{cls:'lvl-direct',lc:'lc-direct'},
+  '特别行政区':{cls:'lvl-sar',lc:'lc-sar'},'副省级市':{cls:'lvl-sub',lc:'lc-sub'},
+  '地级市':{cls:'lvl-pref',lc:'lc-pref'},'县级市':{cls:'lvl-county',lc:'lc-county'},
+  '省级行政区':{cls:'lvl-prov',lc:'lc-prov'},
+  '县级行政区':{cls:'lvl-forest',lc:'lc-forest'},
+};
+function levelBadge(lv){const m=LVLMETA[lv]||LVLMETA['地级市'];return `<span class="lvl ${m.cls}"><span class="lm"></span>${escapeHtml(lv)}</span>`}
+function levelBadges(c){const lvs=(c.levels&&c.levels.length)?c.levels:[c.level];return lvs.map(levelBadge).join('')}
+function levelDots(c){const lvs=(c.levels&&c.levels.length)?c.levels:[c.level];return lvs.map(lv=>`<span class="cdot ${(LVLMETA[lv]||LVLMETA['地级市']).lc}"></span>`).join('')}
+
+function compassHtml(cityName,selfColor){
+  const G=window.CITY_GEO||{};
+  const g=G[cityName];
+  if(!g || !g.self || !g.self.rings.length){
+    return `<div style="padding:40px 20px;text-align:center;color:var(--ink-3);font-size:13px">该城市暂无边界数据</div>`;
+  }
+  // 收集所有坐标求包围盒
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  const allRings=[g.self.rings];
+  g.neighbors.forEach(n=>{if(n.rings&&n.rings.length) allRings.push(n.rings)});
+  allRings.forEach(rings=>rings.forEach(ring=>ring.forEach(([x,y])=>{
+    if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  })));
+  const W=560,H=380,pad=26;
+  const midLat=(minY+maxY)/2, kx=Math.cos(midLat*Math.PI/180);
+  const spanX=(maxX-minX)*kx, spanY=(maxY-minY);
+  const scale=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY);
+  const offX=(W-spanX*scale)/2, offY=(H-spanY*scale)/2;
+  const proj=([x,y])=>[offX+(x-minX)*kx*scale, H-offY-(y-minY)*scale];
+  const toPath=(ring)=>ring.map((pt,i)=>{const [px,py]=proj(pt);return (i?'L':'M')+px.toFixed(1)+' '+py.toFixed(1)}).join(' ')+' Z';
+  const ringsPath=(rings)=>rings.map(toPath).join(' ');
+
+  // 先画相邻城市（省内、跨省），再画当前城市（最上层高亮）
+  let shapes='';
+  g.neighbors.filter(n=>n.rings&&n.rings.length).forEach(n=>{
+    const fill=n.cross?'#FFE9DC':'#DDF1F0', stroke=n.cross?'#EFA882':'#7FBEB8';
+    shapes+=`<path d="${ringsPath(n.rings)}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  });
+  const sc=selfColor||'#0FA3B1';
+  shapes+=`<path d="${ringsPath(g.self.rings)}" fill="${sc}" fill-opacity="0.9" stroke="#0A5F68" stroke-width="2.2" stroke-linejoin="round"/>`;
+
+  // 当前城市中心（作为标注避让的参考点）
+  let cx=0,cy=0,cn=0;
+  g.self.rings.forEach(r=>r.forEach(([x,y])=>{const [px,py]=proj([x,y]);cx+=px;cy+=py;cn++}));
+  if(!cn && g.self.center){const [px,py]=proj(g.self.center);cx=px;cy=py;cn=1}
+  cx/=cn;cy/=cn;
+
+  // 标注：相邻城市文字（简称 + 径向避让 + 碰撞错开）
+  const shortProv=(p)=>p.replace(/(特别行政区|自治区|省|市)$/,'').replace(/(壮族|回族|维吾尔)$/,'');
+  const shortCity=(s)=>s.replace(/(市|地区|自治州|盟)$/,'');
+  let labels='';
+  const seen=new Set(), boxes=[];
+  g.neighbors.forEach(n=>{
+    const key=n.name;
+    if(seen.has(key)) return; seen.add(key);
+    if(n.sea || !n.center || !n.rings.length) return;
+    let [px,py]=proj(n.center);
+    const short=shortCity(n.name);
+    const col=n.cross?'#A6532F':'#2E6E6A';
+    const prov=(n.cross && n.prov)?shortProv(n.prov):'';
+    const w=Math.max(34,short.length*10+10,prov.length*9+8);
+    const h=prov?27:17;
+    // 沿质心->当前城市中心的反方向外推，离开密集区
+    let dx=px-cx, dy=py-cy, dist=Math.hypot(dx,dy)||1;
+    px+=dx/dist*10; py+=dy/dist*10;
+    // 与已放置标签碰撞则向下错开
+    for(let k=0;k<8;k++){
+      const hit=boxes.some(b=>Math.abs(b.x-px)<(b.w+w)/2+3 && Math.abs(b.y-py)<(b.h+h)/2+3);
+      if(!hit) break;
+      py+=h+3;
+    }
+    boxes.push({x:px,y:py,w,h});
+    const y0=py-h/2;
+    let inner='';
+    if(prov){
+      inner+=`<text x="${px.toFixed(1)}" y="${(y0+8).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#D9532F" font-family="var(--font-sans)">${escapeHtml(prov)}</text>`;
+      inner+=`<text x="${px.toFixed(1)}" y="${(y0+19).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${col}" font-family="var(--font-sans)">${escapeHtml(short)}</text>`;
+    }else{
+      inner=`<text x="${px.toFixed(1)}" y="${py.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${col}" font-family="var(--font-sans)">${escapeHtml(short)}</text>`;
+    }
+    labels+=`<g><rect x="${(px-w/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${w}" height="${h}" rx="5" fill="#ffffff" fill-opacity="0.95" stroke="${n.cross?'#F2C9B4':'#BEDDDA'}" stroke-width="0.8"/>${inner}</g>`;
+  });
+  // 海域文字（合并一行，避免多海域标签重叠）
+  const seas=[...new Set(g.neighbors.filter(n=>n.sea).map(n=>n.name))];
+  if(seas.length){
+    labels+=`<text x="${W-16}" y="${H-16}" text-anchor="end" font-size="12" font-style="italic" fill="#3B93C9" font-family="var(--font-sans)">≈ ${seas.map(escapeHtml).join('、')}</text>`;
+  }
+  // 当前城市大头针 + 名称
+  const cname=cityName.replace(/(市|特别行政区)$/,'');
+  const bw=Math.max(52,cname.length*13+18);
+  labels+=`<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="#fff" stroke="#0A5F68" stroke-width="2"/><rect x="${(cx-bw/2).toFixed(1)}" y="${(cy+9).toFixed(1)}" width="${bw}" height="24" rx="12" fill="#0A5F68"/><text x="${cx.toFixed(1)}" y="${(cy+21).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#fff" font-family="var(--font-sans)">${escapeHtml(cname)}</text></g>`;
+
+  // 指北针
+  const compass=`<g transform="translate(${W-26},30)"><circle r="15" fill="#fff" stroke="#CFE2E6" stroke-width="1"/><path d="M0 -10 L4 2 L0 0 L-4 2 Z" fill="#E4572E"/><text y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#5A7680" font-family="var(--font-sans)">N</text></g>`;
+
+  return `<div class="bmap"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img"><title>${escapeHtml(cityName)}与相邻城市边界示意图</title>${shapes}${labels}${compass}</svg></div>`+
+    `<div class="legend"><span><i class="lg-self"></i>当前城市</span><span><i class="lg-in"></i>省内相邻</span><span><i class="lg-cross"></i>跨省相邻</span><span><i class="lg-sea"></i>海域</span></div>`;
+}
+
+function cardHtml(c,prov){
+  return `<div class="card" style="--accent:${c.color};--accent-soft:${hexToRgba(c.color,.11)};--accent-deep:${shade(c.color,-22)}">
+    <div class="card-top">
+      <div>
+        <div class="ct-name">${escapeHtml(c.name)}</div>
+        <div class="ct-meta"><span>${escapeHtml(prov.name)}</span>${levelBadges(c)}</div>
+      </div>
+      <div class="ct-badge">城市速记卡</div>
+    </div>
+    <div class="card-body">
+      <div class="grid">
+        <div class="mod mod-intro full">
+          <div class="mod-h"><span class="ic">${icon(ICON.intro)}</span>名称来源与简介</div>
+          <div class="txt">${escapeHtml(c.intro)}</div>
+        </div>
+        <div class="mod mod-scenic">
+          <div class="mod-h"><span class="ic">${icon(ICON.scenic)}</span>主要风景区</div>
+          ${c.scenic.length?`<div class="scenic">${c.scenic.map(s=>`<div class="sc"><div class="sc-top"><span class="sc-type">${escapeHtml(s.type)}</span><span class="sc-name">${escapeHtml(s.name)}</span></div><div class="sc-desc">${escapeHtml(s.desc)}</div></div>`).join('')}</div>`:'<div class="txt" style="color:var(--ink-3)">暂无代表性自然风景区</div>'}
+        </div>
+        <div class="mod mod-food">
+          <div class="mod-h"><span class="ic">${icon(ICON.food)}</span>城市美食</div>
+          ${c.food?`<div class="food">${escapeHtml(c.food)}</div>`:'<div class="txt" style="color:var(--ink-3)">暂无代表性地方美食</div>'}
+        </div>
+        <div class="mod mod-people">
+          <div class="mod-h"><span class="ic">${icon(ICON.people)}</span>主要人物与历史功绩</div>
+          ${c.people.length?`<div class="people">${c.people.map(p=>`<div class="person"><div class="avatar">${escapeHtml(p.name.slice(0,1))}</div><div><div class="p-n">${escapeHtml(p.name)}</div><div class="p-d">${escapeHtml(p.deed)}</div></div></div>`).join('')}</div>`:'<div class="txt" style="color:var(--ink-3)">暂无可考的主要人物</div>'}
+        </div>
+        <div class="mod mod-nb">
+          <div class="mod-h"><span class="ic">${icon(ICON.nb)}</span>相邻关系简图</div>
+          <div class="compass-wrap">${compassHtml(c.name,c.color)}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderContent(){
+  const prov=provByName[curProv];
+  const cs=D.cities[curProv]||[];
+  const crumb=`<div class="crumb"><span>省级行政区</span><span class="sep">/</span><b>${escapeHtml(curProv)}</b>${cs.length?`<span class="sep">/</span><b>${escapeHtml(curCity)}</b>`:''}</div>`;
+  if(!cs.length){
+    const done=Object.values(D.cities).reduce((s,a)=>s+a.length,0);
+    document.getElementById('content').innerHTML=crumb+`<div class="empty">
+      <div class="ring">${icon(ICON.nb,34)}</div>
+      <h3>${escapeHtml(curProv)} · 内容待补充</h3>
+      <p>该行政区的内容尚未录入。把城市 markdown 文件放进 <b>content/${escapeHtml(curProv)}/</b> 目录，再运行 <b>python build.py</b> 即可自动出现在这里。</p>
+      <div class="stat"><span>已录入城市 <b>${done}</b></span><span>已覆盖省级行政区 <b>${Object.values(D.cities).filter(a=>a.length).length} / 34</b></span></div>
+    </div>`;
+    return;
+  }
+  const cur=cs.find(c=>c.name===curCity)||cs[0];
+  const citybar=`<div class="citybar"><span class="lbl">${prov.direct?'直辖市 / 特别行政区':'重要城市'}</span>`+
+    cs.map(c=>{const lvs=(c.levels&&c.levels.length)?c.levels:[c.level];return `<button class="chip ${c.name===cur.name?'on':''}" data-c="${escapeHtml(c.name)}" title="${escapeHtml(lvs.join(' · '))}">${levelDots(c)}${escapeHtml(c.name.replace(/(市|特别行政区)$/,''))}</button>`}).join('')+'</div>';
+  const lvlbar=`<div class="lvlbar"><span class="lbl">城市级别</span>`+
+    ['省会','直辖市','特别行政区','副省级市','地级市','县级市'].map(lv=>{const m=LVLMETA[lv];return `<span class="lvl ${m.cls}"><span class="lm"></span>${lv}</span>`}).join('')+'</div>';
+  document.getElementById('content').innerHTML=crumb+citybar+lvlbar+cardHtml(cur,prov);
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCity=b.dataset.c;setTheme(provByName[curProv].color);renderContent()});
+}
+
+document.getElementById('q').addEventListener('input',e=>{
+  query=e.target.value.trim();
+  if(query){
+    let hit=null;
+    for(const p of provs){
+      const c=(D.cities[p.name]||[]).find(x=>x.name.includes(query));
+      if(c){hit={prov:p.name,city:c.name};break}
+      if(p.name.includes(query)){hit={prov:p.name};break}
+    }
+    if(hit){
+      curProv=hit.prov; if(hit.city) curCity=hit.city;
+      curRegion='全部';
+    }
+  }
+  renderAll();
+});
+
+if(curProv) setTheme(provByName[curProv].color);
+// 数据文件缺失或为空时的兜底占位（异常检查 EC-06）
+if(!provs.length || !Object.keys(D.cities).length){
+  document.getElementById('content').innerHTML='<div class="empty"><div class="ring">'+icon(ICON.nb,34)+'</div>'
+    +'<h3>内容待补充</h3><p>数据文件 data.js 缺失或为空，请运行 <b>python build.py</b> 重新生成本地数据。</p></div>';
+}else renderAll();
+</script>
+</body>
+</html>
